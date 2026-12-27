@@ -134,8 +134,8 @@ const loginController = async (req, res) => {
     }
 };
 
-// Dedicated Doctor Password Reset Controller (Allows password recovery for doctor accounts)
-const doctorForgotPasswordController = async (req, res) => {
+// Shared helper for role-scoped password recovery
+const resetRolePassword = async (req, res, roleQuery, notFoundMessage) => {
     try {
         const { email, newPassword } = req.body;
         if (!email || !newPassword) {
@@ -153,27 +153,27 @@ const doctorForgotPasswordController = async (req, res) => {
         }
 
         const normalizedEmail = email.toLowerCase().trim();
-        const doctor = await User.findOne({
+        const account = await User.findOne({
             email: normalizedEmail,
-            $or: [{ role: 'doctor' }, { isDoctor: true }]
+            ...roleQuery
         });
 
-        if (!doctor) {
+        if (!account) {
             return res.status(404).send({
                 success: false,
-                message: 'No registered doctor found with this email address.'
+                message: notFoundMessage
             });
         }
 
-        doctor.password = newPassword;
-        await doctor.save();
+        account.password = newPassword;
+        await account.save();
 
         res.status(200).send({
             success: true,
             message: 'Password reset successfully! You can now log in with your new password.'
         });
     } catch (error) {
-        console.error('Doctor Forgot Password Error:', error);
+        console.error('Forgot Password Error:', error);
         res.status(500).send({
             success: false,
             message: 'Error resetting password',
@@ -182,9 +182,28 @@ const doctorForgotPasswordController = async (req, res) => {
     }
 };
 
+// Dedicated Doctor Password Reset Controller (Allows password recovery for doctor accounts)
+const doctorForgotPasswordController = (req, res) =>
+    resetRolePassword(
+        req,
+        res,
+        { $or: [{ role: 'doctor' }, { isDoctor: true }] },
+        'No registered doctor found with this email address.'
+    );
+
+// Dedicated Admin Password Reset Controller (Allows password recovery for admin accounts)
+const adminForgotPasswordController = (req, res) =>
+    resetRolePassword(
+        req,
+        res,
+        { $or: [{ role: 'admin' }, { isAdmin: true }] },
+        'No registered administrator found with this email address.'
+    );
+
 module.exports = {
     loginController,
     registerController,
-    doctorForgotPasswordController
+    doctorForgotPasswordController,
+    adminForgotPasswordController
 };
 
