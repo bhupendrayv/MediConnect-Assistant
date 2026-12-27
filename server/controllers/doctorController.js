@@ -333,7 +333,10 @@ const confirmCashPaymentController = async (req, res) => {
         const staffUserId = req.user?.id || req.body.userId;
         const staffUser = await User.findById(staffUserId);
 
-        if (!staffUser || (!staffUser.isDoctor && !staffUser.isAdmin)) {
+        const isAuthorizedDoctor = Boolean(staffUser?.isDoctor || staffUser?.role === 'doctor');
+        const isAuthorizedAdmin = Boolean(staffUser?.isAdmin || staffUser?.role === 'admin');
+
+        if (!staffUser || (!isAuthorizedDoctor && !isAuthorizedAdmin)) {
             return res.status(403).send({
                 success: false,
                 message: 'Unauthorized: Only doctors or staff/admin can confirm cash payments',
@@ -348,9 +351,9 @@ const confirmCashPaymentController = async (req, res) => {
             });
         }
 
-        const staffName = staffUser.name?.toLowerCase().startsWith('dr') 
-            ? staffUser.name 
-            : (staffUser.isDoctor ? `Dr. ${staffUser.name}` : `${staffUser.name} (Clinic Staff)`);
+        const staffName = staffUser.name?.toLowerCase().startsWith('dr')
+            ? staffUser.name
+            : (isAuthorizedDoctor ? `Dr. ${staffUser.name}` : `${staffUser.name} (Clinic Staff)`);
 
         const appointment = await completePayment(appointmentId, 'cash', { approvedBy: staffName });
 

@@ -37,7 +37,11 @@ const AdminAppointments = () => {
         } catch (error) {
             setCashLoading(false);
             console.error('Error confirming cash payment:', error);
-            message.error(error.response?.data?.message || 'Error confirming cash payment');
+            if (error.response?.status === 403) {
+                message.error('Admin session expired or replaced by another tab. Please sign in at /admin again.');
+            } else {
+                message.error(error.response?.data?.message || 'Error confirming cash payment');
+            }
         }
     };
 
