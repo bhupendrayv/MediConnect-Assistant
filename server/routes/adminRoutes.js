@@ -18,6 +18,13 @@ const {
 const {
     confirmCashPaymentController
 } = require('../controllers/doctorController');
+const {
+    getAdminDoctorsController,
+    createDoctorProfileController,
+    updateDoctorProfileController,
+    toggleDoctorProfileStatusController,
+    deleteDoctorProfileController
+} = require('../controllers/doctorProfileController');
 
 const authMiddleware = require('../middlewares/authMiddleware');
 
@@ -49,6 +56,13 @@ router.post('/updateBloodStatus', authMiddleware, updateBloodStatusController);
 // Site Settings Routes
 router.get('/getSiteSettings', authMiddleware, getSiteSettingsController);
 router.post('/updateSiteSettings', authMiddleware, updateSiteSettingsController);
+
+// Doctor Profiles (Public Showcase Management) Routes
+router.get('/doctor-profiles', authMiddleware, getAdminDoctorsController);
+router.post('/doctor-profiles', authMiddleware, createDoctorProfileController);
+router.put('/doctor-profiles/:id', authMiddleware, updateDoctorProfileController);
+router.patch('/doctor-profiles/:id/toggle', authMiddleware, toggleDoctorProfileStatusController);
+router.delete('/doctor-profiles/:id', authMiddleware, deleteDoctorProfileController);
 
 module.exports = router;
 

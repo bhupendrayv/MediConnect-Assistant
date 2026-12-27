@@ -26,6 +26,8 @@ import DoctorLogin from './pages/doctor/DoctorLogin';
 import MobileLookup from './pages/MobileLookup';
 import CheckStatus from './pages/CheckStatus';
 import Payments from './pages/Payments';
+import DoctorsDirectory from './pages/DoctorsDirectory';
+import DoctorProfiles from './pages/admin/DoctorProfiles';
 import { FiActivity } from 'react-icons/fi';
 
 function App() {
@@ -49,6 +51,7 @@ function App() {
             )}
             <Routes>
                 <Route path="/" element={<LandingPage />} />
+                <Route path="/doctors" element={<DoctorsDirectory />} />
                 <Route path="/check-status" element={<CheckStatus />} />
                 <Route path="/home" element={
                     <ProtectedRoute>
@@ -83,6 +86,11 @@ function App() {
                 <Route path="/admin/doctors" element={
                     <ProtectedRoute>
                         <Doctors />
+                    </ProtectedRoute>
+                } />
+                <Route path="/admin/doctor-profiles" element={
+                    <ProtectedRoute>
+                        <DoctorProfiles />
                     </ProtectedRoute>
                 } />
                 <Route path="/admin/appointments" element={

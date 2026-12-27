@@ -1,12 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { FiActivity, FiShield, FiUserCheck, FiArrowRight, FiEdit2, FiSave, FiX, FiClock, FiCreditCard, FiStar, FiCamera, FiSearch } from 'react-icons/fi';
+import { FiActivity, FiShield, FiUserCheck, FiArrowRight, FiEdit2, FiSave, FiX, FiClock, FiCreditCard, FiStar, FiCamera, FiSearch, FiMenu } from 'react-icons/fi';
 import api from '../services/api';
 import { useSelector } from 'react-redux';
 import { message } from 'antd';
 import ThemeToggle from '../components/ThemeToggle';
 import TopBar from '../components/layout/TopBar';
+import DoctorProfileCard, { DoctorCardSkeleton } from '../components/DoctorProfileCard';
 import { FaHeartbeat, FaBrain, FaBone, FaAllergies, FaBaby, FaStethoscope } from 'react-icons/fa';
 
 // Hero Slideshow Component
@@ -59,20 +60,15 @@ const HeroSlideshow = () => {
             ))}
 
             {/* Dark Overlay for Text Readability */}
-            <div className="absolute inset-0 bg-gradient-to-br from-emerald-900/80 via-indigo-900/70 to-slate-900/80" />
+            <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/40 to-black/70" />
 
             {/* Content Overlay */}
-            <div className="absolute inset-0 flex flex-col items-center justify-center p-12 text-white text-center relative z-10">
-                {/* Running Scanning Line */}
-                <div className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent skew-x-12 animate-scan pointer-events-none"></div>
-
-                <FiActivity className="text-9xl mb-8 animate-pulse-flow opacity-20" />
-                <h2 className="text-4xl font-black mb-4 uppercase tracking-tighter italic z-10">
+            <div className="absolute inset-0 flex flex-col items-center justify-center p-8 text-white text-center z-10">
+                <FiActivity style={{ fontSize: '5rem', marginBottom: '1.5rem', opacity: 0.9 }} className="animate-pulse-flow" />
+                <h2 style={{ fontWeight: 900, fontSize: '2.5rem', lineHeight: 1.1, marginBottom: '1rem', textShadow: '0 2px 20px rgba(0,0,0,0.8)', letterSpacing: '-0.02em' }}>
                     Better Care <br /> Better Health
                 </h2>
-                <div className="w-24 h-2 bg-white/20 rounded-full z-10 relative overflow-hidden">
-                    <div className="absolute inset-0 bg-white/40 animate-scan"></div>
-                </div>
+                <div style={{ width: '4rem', height: '3px', background: 'rgba(255,255,255,0.7)', borderRadius: '999px' }}></div>
             </div>
         </div>
     );
@@ -89,6 +85,7 @@ const LandingPage = () => {
     const [selectedDoc, setSelectedDoc] = useState(null);
     const [selectedService, setSelectedService] = useState(null);
     const [selectedFooterInfo, setSelectedFooterInfo] = useState(null);
+    const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const [isEditMode, setIsEditMode] = useState(false);
     const [editForm, setEditForm] = useState({});
     const [saving, setSaving] = useState(false);
@@ -146,7 +143,7 @@ const LandingPage = () => {
             solutionAction: "Start AI Checkup",
             solutionPath: "/predict-disease",
             icon: <FiActivity className="text-3xl" />,
-            color: "bg-teal-500"
+            color: "bg-emerald-600"
         },
         {
             title: "Digital Reports",
@@ -156,7 +153,7 @@ const LandingPage = () => {
             solutionAction: "Access My Reports",
             solutionPath: "/appointments",
             icon: <FiShield className="text-3xl" />,
-            color: "bg-indigo-500"
+            color: "bg-emerald-700"
         },
         {
             title: "Cardiology",
@@ -216,7 +213,7 @@ const LandingPage = () => {
             solutionAction: "Find General Physician",
             solutionPath: "/register",
             icon: <FaStethoscope className="text-3xl" />,
-            color: "bg-blue-500"
+            color: "bg-emerald-600"
         }
     ];
 
@@ -308,19 +305,30 @@ const LandingPage = () => {
         },
     ];
 
-    // Fetch doctors from backend
+    // Fetch doctors from public /api/doctors endpoint (with fallback to legacy endpoint & static data)
     const getAllDoctors = async () => {
         try {
+            const publicRes = await api.get('/doctors');
+            if (publicRes.data.success && Array.isArray(publicRes.data.data) && publicRes.data.data.length > 0) {
+                const normalized = publicRes.data.data.map((d) => ({
+                    ...d,
+                    name: d.fullName,
+                    specialization: d.specialty,
+                    experience: `${d.yearsOfExperience}+ Years`,
+                    image: d.photo,
+                }));
+                setDoctors(normalized);
+                return;
+            }
+
             const res = await api.get('/user/getAllDoctors');
             if (res.data.success && res.data.data && res.data.data.length > 0) {
                 setDoctors(res.data.data);
             } else {
-                // Fallback to static data if API returns empty
                 setDoctors(staticDoctors);
             }
         } catch (error) {
             console.error('Error fetching doctors, using static data', error);
-            // Fallback to static data on error
             setDoctors(staticDoctors);
         } finally {
             setLoading(false);
@@ -431,7 +439,7 @@ const LandingPage = () => {
     };
 
     return (
-        <div className="min-h-screen bg-slate-50 dark:bg-slate-900 selection:bg-primary selection:text-white transition-colors duration-300 pt-10">
+        <div className="min-h-screen bg-white dark:bg-slate-900 selection:bg-primary selection:text-white transition-colors duration-300 pt-10">
             <div className="fixed top-0 w-full z-[60]">
                 <TopBar />
             </div>
@@ -451,22 +459,80 @@ const LandingPage = () => {
                         <a href="#about" className="text-primary hover:text-emerald-700 transition-colors">Why Us</a>
                     </div>
 
-                    <div className="flex items-center gap-4">
+                    <div className="flex items-center gap-2 sm:gap-4">
                         <ThemeToggle />
                         {token ? (
-                            <button onClick={() => navigate('/dashboard')} className="px-6 py-2.5 bg-emerald-600 text-white rounded-full font-bold hover:bg-emerald-700 transition-all shadow-xl shadow-emerald-600/20">
-                                Go to Dashboard
+                            <button onClick={() => navigate('/dashboard')} className="px-4 sm:px-6 py-2 sm:py-2.5 bg-emerald-600 text-white rounded-full font-bold hover:bg-emerald-700 transition-all shadow-xl shadow-emerald-600/20 text-xs sm:text-sm">
+                                Dashboard
                             </button>
                         ) : (
                             <>
-                                <Link to="/login" className="text-slate-600 dark:text-slate-200 font-bold hover:text-primary transition-colors px-4">Login</Link>
-                                <Link to="/register" className="px-7 py-3 bg-primary text-white rounded-full font-bold hover:bg-emerald-600 transition-all shadow-xl shadow-primary/20">
+                                <Link to="/login" className="hidden sm:inline-block text-slate-600 dark:text-slate-200 font-bold hover:text-primary transition-colors px-3 text-sm">Login</Link>
+                                <Link to="/register" className="px-4 sm:px-7 py-2 sm:py-3 bg-primary text-white rounded-full font-bold hover:bg-emerald-600 transition-all shadow-xl shadow-primary/20 text-xs sm:text-sm">
                                     Join Now
                                 </Link>
                             </>
                         )}
+                        <button
+                            onClick={() => setMobileMenuOpen(prev => !prev)}
+                            className="md:hidden p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:text-primary transition-colors"
+                            aria-label="Toggle Navigation Menu"
+                        >
+                            {mobileMenuOpen ? <FiX className="text-xl" /> : <FiMenu className="text-xl" />}
+                        </button>
                     </div>
                 </nav>
+
+                {/* Mobile Dropdown Menu */}
+                <AnimatePresence>
+                    {mobileMenuOpen && (
+                        <motion.div
+                            initial={{ opacity: 0, height: 0 }}
+                            animate={{ opacity: 1, height: 'auto' }}
+                            exit={{ opacity: 0, height: 0 }}
+                            className="md:hidden border-t border-slate-100 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl px-6 py-5 flex flex-col gap-4 shadow-xl"
+                        >
+                            <a
+                                href="#services"
+                                onClick={() => setMobileMenuOpen(false)}
+                                className="text-slate-700 dark:text-slate-200 font-semibold py-2 border-b border-slate-50 dark:border-slate-800"
+                            >
+                                Services
+                            </a>
+                            <a
+                                href="#doctors"
+                                onClick={() => setMobileMenuOpen(false)}
+                                className="text-slate-700 dark:text-slate-200 font-semibold py-2 border-b border-slate-50 dark:border-slate-800"
+                            >
+                                Top Doctors
+                            </a>
+                            <a
+                                href="#about"
+                                onClick={() => setMobileMenuOpen(false)}
+                                className="text-slate-700 dark:text-slate-200 font-semibold py-2 border-b border-slate-50 dark:border-slate-800"
+                            >
+                                Why Us
+                            </a>
+                            <Link
+                                to="/check-status"
+                                onClick={() => setMobileMenuOpen(false)}
+                                className="text-slate-700 dark:text-slate-200 font-semibold py-2 border-b border-slate-50 dark:border-slate-800 flex items-center justify-between"
+                            >
+                                <span>Check Status</span>
+                                <FiArrowRight />
+                            </Link>
+                            {!token && (
+                                <Link
+                                    to="/login"
+                                    onClick={() => setMobileMenuOpen(false)}
+                                    className="text-primary font-bold py-2"
+                                >
+                                    Sign In to Portal →
+                                </Link>
+                            )}
+                        </motion.div>
+                    )}
+                </AnimatePresence>
             </header>
 
             {/* Hero Section */}
@@ -485,25 +551,26 @@ const LandingPage = () => {
                             </span>
                             Trusted Healthcare Solutions
                         </div>
-                        <h1 className="text-6xl md:text-8xl font-black leading-[0.95] mb-8">
-                            <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600 dark:from-sky-400 dark:to-indigo-400">
-                                Modern Care for
-                            </span> <br />
-                            <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-emerald-600 to-indigo-600">
+                        <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold tracking-tight leading-[1.1] mb-6">
+                            <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 to-teal-600 dark:from-emerald-400 dark:to-teal-400">
+                                Modern Care
+                            </span>{" "}
+                            <span className="text-slate-800 dark:text-slate-100 font-bold">for</span>{" "}
+                            <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-500 to-emerald-700">
                                 Modern Life.
                             </span>
                         </h1>
                         <p className="text-xl text-slate-500 dark:text-slate-400 mb-10 max-w-lg leading-relaxed font-medium">
                             The all-in-one assistant for your family&apos;s health. Connect with doctors, get AI-powered insights, and manage everything in one secure place.
                         </p>
-                        <div className="flex flex-wrap gap-5">
-                            <Link to="/register" className="px-10 py-5 bg-primary text-white text-lg font-bold rounded-2xl shadow-2xl shadow-primary/30 hover:shadow-primary/40 hover:-translate-y-1 transition-all flex items-center gap-3 group">
+                        <div className="flex flex-col sm:flex-row flex-wrap gap-4 sm:gap-5 w-full">
+                            <Link to="/register" className="px-8 sm:px-10 py-4 sm:py-5 bg-primary text-white text-base sm:text-lg font-bold rounded-2xl shadow-xl sm:shadow-2xl shadow-primary/30 hover:shadow-primary/40 hover:-translate-y-1 transition-all flex items-center justify-center gap-3 group">
                                 Book Appointment <FiArrowRight className="group-hover:translate-x-1 transition-transform" />
                             </Link>
-                            <Link to="/check-status" className="px-10 py-5 bg-indigo-600 text-white text-lg font-bold rounded-2xl shadow-2xl shadow-indigo-600/30 hover:shadow-indigo-600/40 hover:-translate-y-1 transition-all flex items-center gap-3 group">
+                            <Link to="/check-status" className="px-8 sm:px-10 py-4 sm:py-5 bg-emerald-700 text-white text-base sm:text-lg font-bold rounded-2xl shadow-xl sm:shadow-2xl shadow-emerald-700/30 hover:shadow-emerald-700/40 hover:-translate-y-1 transition-all flex items-center justify-center gap-3 group">
                                 <FiSearch className="text-xl" /> Check Status
                             </Link>
-                            <a href="#services" className="px-10 py-5 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-lg font-bold rounded-2xl border-2 border-slate-100 dark:border-slate-700 hover:border-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition-all">
+                            <a href="#services" className="px-8 sm:px-10 py-4 sm:py-5 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-base sm:text-lg font-bold rounded-2xl border-2 border-slate-100 dark:border-slate-700 hover:border-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition-all text-center">
                                 Our Services
                             </a>
                         </div>
@@ -529,13 +596,13 @@ const LandingPage = () => {
                             whileInView={{ opacity: 1, scale: 1 }}
                             viewport={{ once: true }}
                             transition={{ duration: 1 }}
-                            className="relative z-10 rounded-3xl overflow-hidden shadow-[0_50px_100px_-20px_rgba(37,99,235,0.25)] border-[12px] border-white dark:border-slate-800 bg-slate-100 dark:bg-slate-900"
+                            className="relative z-10 rounded-3xl overflow-hidden shadow-[0_50px_100px_-20px_rgba(16,185,129,0.20)] border-[12px] border-white dark:border-slate-800 bg-slate-100 dark:bg-slate-900"
                         >
                             <HeroSlideshow />
                         </motion.div>
                         {/* Decorative background elements */}
-                        <div className="absolute -top-10 -right-10 w-40 h-40 bg-teal-400 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob"></div>
-                        <div className="absolute -bottom-10 -left-10 w-60 h-60 bg-emerald-400 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob animation-delay-2000"></div>
+                        <div className="absolute -top-10 -right-10 w-40 h-40 bg-emerald-400 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob"></div>
+                        <div className="absolute -bottom-10 -left-10 w-60 h-60 bg-teal-400 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob animation-delay-2000"></div>
                     </div>
                 </div>
             </section>
@@ -555,7 +622,7 @@ const LandingPage = () => {
                                 whileInView={{ opacity: 1, y: 0 }}
                                 viewport={{ once: true }}
                                 transition={{ delay: i * 0.1 }}
-                                className="p-10 rounded-[2.5rem] bg-slate-50 dark:bg-slate-800 hover:bg-white dark:hover:bg-slate-700 border border-transparent hover:border-slate-100 dark:hover:border-slate-600 hover:shadow-2xl hover:shadow-slate-100 dark:hover:shadow-slate-900 transition-all group cursor-pointer"
+                                className="p-10 rounded-[2.5rem] bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-800 hover:border-slate-200 dark:hover:border-slate-700 hover:shadow-xl transition-all group cursor-pointer"
                                 onClick={() => setSelectedService(f)}
                             >
                                 <div className={`${f.color} w-16 h-16 rounded-2xl flex items-center justify-center text-white mb-8 shadow-xl shadow-emerald-200 group-hover:scale-110 transition-transform`}>
@@ -573,50 +640,43 @@ const LandingPage = () => {
             </section>
 
             {/* Doctors Showcase */}
-            <section id="doctors" className="py-32 bg-slate-50 dark:bg-slate-800 relative overflow-hidden transition-colors duration-300">
+            <section id="doctors" className="py-32 bg-white dark:bg-slate-900 relative overflow-hidden transition-colors duration-300">
                 <div className="max-w-7xl mx-auto px-6 relative z-10">
                     <div className="flex flex-col md:flex-row items-end justify-between mb-16 gap-6">
                         <div id="about">
                             <h2 className="text-4xl font-black text-primary mb-4 tracking-tight uppercase italic leading-[0.9]">Meet Our <br /> <span className="text-slate-900 dark:text-white">Top Specialists</span></h2>
                             <p className="text-slate-500 dark:text-slate-400 font-medium italic uppercase tracking-widest text-xs">Why SmartHealth? because we host the World-class experts.</p>
                         </div>
-                        <Link to="/register" className="px-8 py-4 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-slate-900 dark:text-white font-bold rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-600 transition-all shadow-sm">
+                        <Link to="/doctors" className="px-8 py-3.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white font-bold rounded-full hover:bg-slate-50 dark:hover:bg-slate-700 transition-all shadow-sm">
                             View All Doctors
                         </Link>
                     </div>
 
                     {loading ? (
-                        <div className="text-center py-20 text-slate-400">Loading doctors...</div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 max-w-6xl mx-auto">
+                            {[1, 2, 3, 4].map((n) => (
+                                <DoctorCardSkeleton key={n} />
+                            ))}
+                        </div>
                     ) : (
-                        <div className="grid md:grid-cols-3 gap-8">
-                            {doctors.length > 0 ? doctors.map((doc, i) => (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 max-w-6xl mx-auto">
+                            {doctors.length > 0 ? doctors.slice(0, 8).map((doc, i) => (
                                 <motion.div
-                                    key={i}
+                                    key={doc._id || i}
                                     initial={{ opacity: 0, scale: 0.9 }}
                                     whileInView={{ opacity: 1, scale: 1 }}
                                     viewport={{ once: true }}
-                                    onClick={() => { setSelectedDoc(doc); setIsEditMode(false); }}
-                                    className="group relative cursor-pointer"
                                 >
-                                    <div className={`relative rounded-[2rem] overflow-hidden aspect-[4/5] shadow-xl group-hover:shadow-2xl transition-all bg-slate-200`}>
-                                        <img
-                                            src={getDoctorImg(doc)}
-                                            alt={doc.name}
-                                            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
-                                            onError={e => { e.target.onerror = null; e.target.src = doc.gender === 'male' ? '/doctors/male-doctor.png' : '/doctors/female-doctor.png'; }}
-                                        />
-                                        <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-transparent to-transparent opacity-80"></div>
-                                        <div className="absolute bottom-0 left-0 p-8 w-full translate-y-2 group-hover:translate-y-0 transition-transform">
-                                            <p className="text-primary text-xs font-black uppercase tracking-[0.2em] mb-2">{doc.specialization || 'Specialist'}</p>
-                                            <h4 className="text-2xl font-black text-white mb-1 tracking-tight">
-                                                {doc.name.toLowerCase().startsWith('dr') ? doc.name : `Dr. ${doc.name}`}
-                                            </h4>
-                                            <p className="text-white/60 text-sm font-medium">{doc.experience || 'Experienced'}</p>
-                                        </div>
-                                    </div>
+                                    <DoctorProfileCard
+                                        doctor={{
+                                            ...doc,
+                                            photo: doc.photo || getDoctorImg(doc),
+                                        }}
+                                        onClick={() => { setSelectedDoc(doc); setIsEditMode(false); }}
+                                    />
                                 </motion.div>
                             )) : (
-                                <div className="col-span-3 text-center py-10 text-slate-400">
+                                <div className="col-span-full text-center py-10 text-slate-400">
                                     No doctors found. Please register as a doctor.
                                 </div>
                             )}
@@ -628,18 +688,15 @@ const LandingPage = () => {
             </section>
 
             {/* CTA section */}
-            <section className="py-32 px-6">
-                <div className="max-w-6xl mx-auto rounded-[3rem] bg-blue-950 p-4 md:p-8 relative overflow-hidden flex flex-col items-center text-center">
-                    <div className="absolute top-0 right-0 w-96 h-96 bg-primary/20 rounded-full blur-[100px]"></div>
-                    <div className="absolute bottom-0 left-0 w-96 h-96 bg-emerald-600/10 rounded-full blur-[100px]"></div>
-
-                    <h2 className="text-4xl md:text-6xl font-black text-white mb-4 tracking-tighter leading-[0.95] z-10">
-                        Ready to Take <br /> <span className="text-primary italic">Better Care?</span>
+            <section className="py-20 px-6">
+                <div className="max-w-4xl mx-auto flex flex-col items-center text-center">
+                    <h2 className="text-4xl md:text-5xl lg:text-6xl font-black text-slate-900 dark:text-white mb-5 tracking-tight leading-tight">
+                        Ready to Take <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-emerald-600">Better Care?</span>
                     </h2>
-                    <p className="text-white/50 text-xl font-medium mb-6 max-w-xl z-10">
+                    <p className="text-slate-600 dark:text-slate-400 text-lg md:text-xl font-medium mb-8 max-w-2xl leading-relaxed">
                         Join thousands of patients who have already transformed their healthcare experience with SmartHealth.
                     </p>
-                    <Link to="/register" className="px-12 py-6 bg-primary text-white text-xl font-black rounded-3xl shadow-2xl shadow-primary/40 hover:-translate-y-2 transition-all z-10 uppercase tracking-tight italic">
+                    <Link to="/register" className="px-10 py-4 bg-primary text-white text-lg font-bold rounded-2xl shadow-xl shadow-primary/30 hover:bg-emerald-600 hover:shadow-2xl hover:-translate-y-1 transition-all tracking-tight">
                         Start Now - It&apos;s Free
                     </Link>
                 </div>

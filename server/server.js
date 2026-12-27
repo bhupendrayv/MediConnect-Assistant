@@ -115,6 +115,7 @@ const authRoutes = require('./routes/authRoutes');
 const userRoutes = require('./routes/userRoutes');
 const adminRoutes = require('./routes/adminRoutes');
 const doctorRoutes = require('./routes/doctorRoutes');
+const doctorProfileRoutes = require('./routes/doctorProfileRoutes');
 
 // Middleware: Check DB readiness before hitting any API route that needs it
 const checkDbReady = (req, res, next) => {
@@ -138,12 +139,14 @@ app.use('/api/v1/user', authRoutes);
 app.use('/api/v1/user', userRoutes);
 app.use('/api/v1/admin', adminRoutes);
 app.use('/api/v1/doctor', doctorRoutes);
+app.use('/api/v1/doctors', checkDbReady, doctorProfileRoutes);
 
 // Compatibility alias routes (in case frontend URL is configured without /v1 or with /api)
 app.use('/api/user', checkDbReady, authRoutes);
 app.use('/api/user', checkDbReady, userRoutes);
 app.use('/api/admin', checkDbReady, adminRoutes);
 app.use('/api/doctor', checkDbReady, doctorRoutes);
+app.use('/api/doctors', checkDbReady, doctorProfileRoutes);
 app.use('/user', checkDbReady, authRoutes);
 app.use('/user', checkDbReady, userRoutes);
 

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import Layout from '../../components/layout/Layout';
 import api from '../../services/api';
 import { Table, message, Modal, Form, Input, InputNumber, TimePicker, Tag, Button, Select, Tabs } from 'antd';
@@ -189,19 +190,28 @@ const Doctors = () => {
     return (
         <Layout>
             <div className="p-2 md:p-6">
-                {/* Header with Title and Add Button */}
+                {/* Header with Title, Doctor Profiles, and Add Button */}
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
                     <div>
                         <h1 className="text-3xl font-black text-slate-800 italic uppercase tracking-tight">Doctor Management</h1>
                         <p className="text-slate-400 font-medium text-sm mt-1">Manage, verify, and onboard specialized doctors into the portal.</p>
                     </div>
-                    <button
-                        onClick={() => setIsAddModalOpen(true)}
-                        className="bg-primary hover:bg-emerald-600 text-white font-bold px-6 py-3.5 rounded-2xl shadow-xl shadow-primary/20 flex items-center justify-center gap-2 transition-all text-sm group"
-                    >
-                        <FiPlus className="text-lg group-hover:rotate-90 transition-transform" />
-                        Add New Doctor
-                    </button>
+                    <div className="flex flex-wrap items-center gap-3">
+                        <Link
+                            to="/admin/doctor-profiles"
+                            className="bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 font-bold px-5 py-3.5 rounded-2xl shadow-sm flex items-center justify-center gap-2 transition-all text-sm"
+                        >
+                            <FiAward className="text-lg text-primary" />
+                            Doctor Profiles
+                        </Link>
+                        <button
+                            onClick={() => setIsAddModalOpen(true)}
+                            className="bg-primary hover:bg-emerald-600 text-white font-bold px-6 py-3.5 rounded-2xl shadow-xl shadow-primary/20 flex items-center justify-center gap-2 transition-all text-sm group"
+                        >
+                            <FiPlus className="text-lg group-hover:rotate-90 transition-transform" />
+                            Add New Doctor
+                        </button>
+                    </div>
                 </div>
 
                 {/* Filters & Tabs */}
