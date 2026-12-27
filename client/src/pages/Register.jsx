@@ -41,7 +41,7 @@ const Register = () => {
     };
 
     return (
-        <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6 relative overflow-hidden">
+        <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4 sm:p-6 relative overflow-hidden">
             {/* Background Blobs */}
             <div className="absolute top-0 left-0 w-96 h-96 bg-primary/5 blur-[100px] rounded-full"></div>
             <div className="absolute bottom-0 right-0 w-96 h-96 bg-emerald-600/5 blur-[100px] rounded-full"></div>
@@ -49,20 +49,20 @@ const Register = () => {
             <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="bg-white w-full max-w-2xl rounded-[2.5rem] shadow-2xl shadow-slate-200/50 flex flex-col md:flex-row overflow-hidden relative z-10 border border-slate-100"
+                className="bg-white w-full max-w-2xl rounded-3xl sm:rounded-[2.5rem] shadow-2xl shadow-slate-200/50 flex flex-col md:flex-row overflow-hidden relative z-10 border border-slate-100"
             >
                 {/* Left Side - Info */}
-                <div className="bg-primary p-12 text-white flex flex-col justify-between md:w-1/3">
+                <div className="bg-primary p-6 sm:p-10 md:p-12 text-white flex flex-col justify-between md:w-1/3">
                     <div>
-                        <FiActivity className="text-5xl mb-8" />
-                        <h2 className="text-3xl font-black italic tracking-tighter leading-none mb-6">BECOME A MEMBER.</h2>
-                        <p className="text-emerald-50 font-medium leading-relaxed">Join our ecosystem of modern healthcare and take control of your wellness.</p>
+                        <FiActivity className="text-4xl sm:text-5xl mb-4 sm:mb-8" />
+                        <h2 className="text-2xl sm:text-3xl font-black italic tracking-tighter leading-none mb-3 sm:mb-6">BECOME A MEMBER.</h2>
+                        <p className="text-emerald-50 text-xs sm:text-sm font-medium leading-relaxed">Join our ecosystem of modern healthcare and take control of your wellness.</p>
                     </div>
-                    <div className="text-sm font-bold opacity-50 uppercase tracking-widest">SmartHealth v2.0</div>
+                    <div className="text-xs font-bold opacity-50 uppercase tracking-widest mt-4 md:mt-0">SmartHealth v2.0</div>
                 </div>
 
                 {/* Right Side - Form */}
-                <div className="p-12 md:w-2/3">
+                <div className="p-6 sm:p-10 md:p-12 md:w-2/3">
                     <div className="mb-8 text-center md:text-left">
                         <span className="text-[10px] font-black uppercase tracking-[0.25em] text-primary bg-primary/10 px-3 py-1 rounded-full border border-primary/20">
                             Patient Registration

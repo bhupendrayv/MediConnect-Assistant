@@ -180,31 +180,31 @@ const HomePage = () => {
 
                 {/* Quick Actions */}
                 <div className="mb-12">
-                    <h2 className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 mb-6">Quick Actions</h2>
-                    <div className="flex flex-wrap gap-4">
+                    <h2 className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 mb-4 sm:mb-6">Quick Actions</h2>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:flex lg:flex-wrap gap-3 sm:gap-4">
                         {!user?.isDoctor && (
                             <button
                                 onClick={() => setShowDoctorModal(true)}
-                                className="px-10 py-5 bg-gradient-to-r from-primary to-emerald-600 text-white rounded-2xl font-black italic tracking-tight hover:shadow-2xl hover:shadow-primary/30 hover:scale-105 transition-all flex items-center gap-3 shadow-xl shadow-primary/20"
+                                className="px-6 sm:px-10 py-4 sm:py-5 bg-gradient-to-r from-primary to-emerald-600 text-white rounded-2xl font-black italic tracking-tight hover:shadow-2xl hover:shadow-primary/30 hover:scale-[1.02] transition-all flex items-center justify-center gap-3 shadow-xl shadow-primary/20 text-sm sm:text-base"
                             >
-                                <FiPlusCircle className="text-2xl" /> BOOK VISIT
+                                <FiPlusCircle className="text-xl sm:text-2xl" /> BOOK VISIT
                             </button>
                         )}
                         {(user?.isDoctor || user?.isAdmin) && (
-                            <button onClick={() => navigate('/verify-appointment')} className="px-8 py-4 bg-emerald-600 text-white rounded-2xl font-black italic tracking-tight hover:bg-emerald-700 transition-all flex items-center gap-3 shadow-xl shadow-emerald-600/20">
-                                <FiUserCheck className="text-xl text-white" /> VERIFY APPOINTMENT CODE
+                            <button onClick={() => navigate('/verify-appointment')} className="px-5 sm:px-8 py-3.5 sm:py-4 bg-emerald-600 text-white rounded-2xl font-black italic tracking-tight hover:bg-emerald-700 transition-all flex items-center justify-center gap-3 shadow-xl shadow-emerald-600/20 text-sm sm:text-base">
+                                <FiUserCheck className="text-lg sm:text-xl text-white" /> VERIFY APPOINTMENT CODE
                             </button>
                         )}
                         {!user?.isDoctor && (
-                            <button onClick={() => navigate('/ai-diagnosis')} className="px-8 py-4 bg-indigo-600 text-white rounded-2xl font-black italic tracking-tight hover:bg-indigo-700 transition-all flex items-center gap-3 shadow-xl shadow-indigo-600/20">
-                                <FiActivity className="text-xl" /> AI DIAGNOSIS
+                            <button onClick={() => navigate('/ai-diagnosis')} className="px-5 sm:px-8 py-3.5 sm:py-4 bg-indigo-600 text-white rounded-2xl font-black italic tracking-tight hover:bg-indigo-700 transition-all flex items-center justify-center gap-3 shadow-xl shadow-indigo-600/20 text-sm sm:text-base">
+                                <FiActivity className="text-lg sm:text-xl" /> AI DIAGNOSIS
                             </button>
                         )}
-                        <button onClick={() => navigate('/blood-bank')} className="px-8 py-4 bg-red-500 text-white rounded-2xl font-black italic tracking-tight hover:bg-red-600 transition-all flex items-center gap-3 shadow-xl shadow-red-500/20">
-                            <FiDroplet className="text-xl" /> BLOOD BANK
+                        <button onClick={() => navigate('/blood-bank')} className="px-5 sm:px-8 py-3.5 sm:py-4 bg-red-500 text-white rounded-2xl font-black italic tracking-tight hover:bg-red-600 transition-all flex items-center justify-center gap-3 shadow-xl shadow-red-500/20 text-sm sm:text-base">
+                            <FiDroplet className="text-lg sm:text-xl" /> BLOOD BANK
                         </button>
-                        <button onClick={() => navigate(user?.isDoctor ? '/doctor-appointments' : '/appointments')} className="px-8 py-4 bg-white border border-slate-200 text-slate-700 rounded-2xl font-black italic tracking-tight hover:bg-slate-50 transition-all flex items-center gap-3">
-                            <FiCalendar className="text-xl" /> {user?.isDoctor ? 'MY APPOINTMENTS' : 'VIEW APPOINTMENTS'}
+                        <button onClick={() => navigate(user?.isDoctor ? '/doctor-appointments' : '/appointments')} className="px-5 sm:px-8 py-3.5 sm:py-4 bg-white border border-slate-200 text-slate-700 rounded-2xl font-black italic tracking-tight hover:bg-slate-50 transition-all flex items-center justify-center gap-3 text-sm sm:text-base shadow-sm">
+                            <FiCalendar className="text-lg sm:text-xl" /> {user?.isDoctor ? 'MY APPOINTMENTS' : 'VIEW APPOINTMENTS'}
                         </button>
                     </div>
                 </div>
@@ -341,18 +341,20 @@ const HomePage = () => {
                             initial={{ opacity: 0, scale: 0.95 }}
                             animate={{ opacity: 1, scale: 1 }}
                             exit={{ opacity: 0, scale: 0.95 }}
-                            className="bg-white w-full max-w-4xl rounded-[3rem] overflow-hidden shadow-2xl relative max-h-[85vh] overflow-y-auto"
+                            className="bg-white w-full max-w-4xl rounded-3xl sm:rounded-[2.5rem] overflow-hidden shadow-2xl relative max-h-[90vh] flex flex-col"
                             onClick={e => e.stopPropagation()}
                         >
-                            <div className="sticky top-0 bg-white/95 backdrop-blur-sm z-10 p-8 border-b border-slate-100">
-                                <button onClick={() => setShowDoctorModal(false)} className="absolute top-6 right-6 w-12 h-12 bg-slate-100 rounded-full flex items-center justify-center text-slate-500 hover:bg-red-50 hover:text-red-500 transition-all font-bold shadow-sm">
+                            <div className="sticky top-0 bg-white/95 backdrop-blur-sm z-10 p-5 sm:p-8 border-b border-slate-100 flex items-center justify-between">
+                                <div>
+                                    <h2 className="text-2xl sm:text-3xl font-black text-slate-800 tracking-tighter italic uppercase mb-1">Select Doctor</h2>
+                                    <p className="text-slate-400 font-bold text-xs uppercase tracking-widest">Choose a specialist for your consultation</p>
+                                </div>
+                                <button onClick={() => setShowDoctorModal(false)} className="w-10 h-10 sm:w-12 sm:h-12 bg-slate-100 rounded-full flex items-center justify-center text-slate-500 hover:bg-red-50 hover:text-red-500 transition-all font-bold text-lg shadow-sm">
                                     ×
                                 </button>
-                                <h2 className="text-3xl font-black text-slate-800 tracking-tighter italic uppercase mb-2">Select Doctor</h2>
-                                <p className="text-slate-400 font-bold text-xs uppercase tracking-widest">Choose a specialist for your consultation</p>
                             </div>
 
-                            <div className="p-8">
+                            <div className="p-5 sm:p-8 overflow-y-auto flex-1">
                                 {/* Search and Filter */}
                                 <div className="flex flex-wrap gap-3 mb-8">
                                     <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-hide">

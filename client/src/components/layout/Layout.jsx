@@ -275,11 +275,50 @@ const Layout = ({ children }) => {
                 </header>
 
                 {/* Dynamic Content */}
-                <main className="flex-1 overflow-y-auto bg-slate-50/50">
-                    <div className="max-w-[1600px] mx-auto">
+                <main className="flex-1 overflow-y-auto bg-slate-50/50 pb-20 md:pb-6">
+                    <div className="max-w-[1600px] mx-auto p-4 sm:p-6 md:p-8">
                         {children}
                     </div>
                 </main>
+
+                {/* ── Mobile Bottom Navigation Bar (Native App-Like UX) ── */}
+                <nav className="md:hidden fixed bottom-0 left-0 right-0 h-16 bg-white/95 dark:bg-slate-900/95 backdrop-blur-lg border-t border-slate-200 dark:border-slate-800 z-30 flex items-center justify-around px-2 shadow-lg">
+                    <Link
+                        to="/dashboard"
+                        className={`flex flex-col items-center justify-center flex-1 py-1 text-xs transition-colors ${location.pathname === '/dashboard' || location.pathname === '/home' ? 'text-primary font-bold' : 'text-slate-400 hover:text-slate-600'}`}
+                    >
+                        <FiGrid className="text-lg mb-0.5" />
+                        <span className="text-[10px] leading-none">Home</span>
+                    </Link>
+                    <Link
+                        to={user?.isDoctor ? '/verify-appointment' : '/book-appointment'}
+                        className={`flex flex-col items-center justify-center flex-1 py-1 text-xs transition-colors ${location.pathname === '/book-appointment' || location.pathname === '/verify-appointment' ? 'text-primary font-bold' : 'text-slate-400 hover:text-slate-600'}`}
+                    >
+                        {user?.isDoctor ? <FiUserCheck className="text-lg mb-0.5" /> : <FiPlusCircle className="text-lg mb-0.5" />}
+                        <span className="text-[10px] leading-none">{user?.isDoctor ? 'Verify' : 'Book'}</span>
+                    </Link>
+                    <Link
+                        to={user?.isDoctor ? '/doctor-appointments' : '/appointments'}
+                        className={`flex flex-col items-center justify-center flex-1 py-1 text-xs transition-colors ${location.pathname === '/appointments' || location.pathname === '/doctor-appointments' ? 'text-primary font-bold' : 'text-slate-400 hover:text-slate-600'}`}
+                    >
+                        <FiCalendar className="text-lg mb-0.5" />
+                        <span className="text-[10px] leading-none">Visits</span>
+                    </Link>
+                    <Link
+                        to="/blood-bank"
+                        className={`flex flex-col items-center justify-center flex-1 py-1 text-xs transition-colors ${location.pathname === '/blood-bank' ? 'text-red-500 font-bold' : 'text-slate-400 hover:text-slate-600'}`}
+                    >
+                        <FiDroplet className="text-lg mb-0.5 text-red-500" />
+                        <span className="text-[10px] leading-none">Blood</span>
+                    </Link>
+                    <button
+                        onClick={() => setMobileOpen(true)}
+                        className="flex flex-col items-center justify-center flex-1 py-1 text-xs text-slate-400 hover:text-slate-600 transition-colors"
+                    >
+                        <FiMenu className="text-lg mb-0.5" />
+                        <span className="text-[10px] leading-none">Menu</span>
+                    </button>
+                </nav>
             </div>
         </div>
     );

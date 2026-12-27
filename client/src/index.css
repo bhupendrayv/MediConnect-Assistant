@@ -2,9 +2,35 @@
 @tailwind components;
 @tailwind utilities;
 
+html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+}
+
 body {
     background-color: #f0f2f5;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    overflow-x: hidden;
+    touch-action: manipulation;
+}
+
+/* Ensure all Ant Design tables are scrollable horizontally on mobile screens */
+.ant-table-wrapper {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.ant-table {
+    min-width: 100%;
+}
+
+/* Mobile responsive inputs and touch targets */
+@media (max-width: 640px) {
+    .ant-input, .ant-input-password, .ant-picker, .ant-select-selector {
+        font-size: 16px !important; /* Prevents auto-zoom on iOS Safari */
+    }
 }
 
 /* ===== Global Typography Normalization ===== */

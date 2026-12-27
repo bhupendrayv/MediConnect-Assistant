@@ -106,10 +106,10 @@ const CheckStatus = () => {
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 0.1 }}
-                        className="bg-white dark:bg-slate-800 rounded-[2rem] shadow-xl shadow-slate-200/50 dark:shadow-slate-900/50 border border-slate-100 dark:border-slate-700 p-8 md:p-10 mb-10"
+                        className="bg-white dark:bg-slate-800 rounded-3xl sm:rounded-[2rem] shadow-xl shadow-slate-200/50 dark:shadow-slate-900/50 border border-slate-100 dark:border-slate-700 p-5 sm:p-8 md:p-10 mb-8 sm:mb-10"
                     >
                         <form onSubmit={handleSearch} className="space-y-5">
-                            <div className="grid md:grid-cols-2 gap-5">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
                                 <div>
                                     <label className="block text-xs font-black uppercase text-slate-500 dark:text-slate-400 mb-2 tracking-wider">
                                         <FiHash className="inline mr-1" /> Appointment Code
